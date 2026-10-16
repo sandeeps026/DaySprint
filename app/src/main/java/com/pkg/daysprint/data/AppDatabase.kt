@@ -6,9 +6,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @Database(entities = [TaskEntity::class], version = 4, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
@@ -46,6 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "daysprint_database",
                 )
                     .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .addCallback(DatabaseCallback())
                     .build()
                 INSTANCE = instance
@@ -56,21 +54,11 @@ abstract class AppDatabase : RoomDatabase() {
         private class DatabaseCallback : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
-                INSTANCE?.let { database ->
-                    CoroutineScope(Dispatchers.IO).launch {
-                        populateInitialData(database.taskDao())
-                    }
-                }
-            }
-
-            private suspend fun populateInitialData(dao: TaskDao) {
-                if (dao.getTaskCount() == 0) {
-                    val todayMillis = System.currentTimeMillis()
-                    dao.insertTask(TaskEntity(title = "Finish project report", category = "Work", isDone = false, dueDate = todayMillis))
-                    dao.insertTask(TaskEntity(title = "Read for 20 minutes", category = "Learning", isDone = false, dueDate = todayMillis))
-                    dao.insertTask(TaskEntity(title = "Daily Exercise", category = "Health", isDone = false, isDaily = true))
-                    dao.insertTask(TaskEntity(title = "Take Daily Medicine", category = "Health", isDone = false, isDaily = true))
-                }
+                val todayMillis = System.currentTimeMillis()
+                db.execSQL("INSERT INTO tasks (title, category, isDone, dueDate, reminderTime, isReminderEnabled, isDaily, lastCompletedDate) VALUES ('Finish project report', 'Work', 0, $todayMillis, NULL, 0, 0, NULL)")
+                db.execSQL("INSERT INTO tasks (title, category, isDone, dueDate, reminderTime, isReminderEnabled, isDaily, lastCompletedDate) VALUES ('Read for 20 minutes', 'Learning', 0, $todayMillis, NULL, 0, 0, NULL)")
+                db.execSQL("INSERT INTO tasks (title, category, isDone, dueDate, reminderTime, isReminderEnabled, isDaily, lastCompletedDate) VALUES ('Daily Exercise', 'Health', 0, NULL, NULL, 0, 1, NULL)")
+                db.execSQL("INSERT INTO tasks (title, category, isDone, dueDate, reminderTime, isReminderEnabled, isDaily, lastCompletedDate) VALUES ('Take Daily Medicine', 'Health', 0, NULL, NULL, 0, 1, NULL)")
             }
         }
     }

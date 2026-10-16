@@ -1,12 +1,14 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Keep Room entities, DAOs, and database classes from being obfuscated or removed by R8
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class com.pkg.daysprint.data.** { *; }
+-keep @androidx.room.Dao interface * { *; }
+-keep @androidx.room.Entity class * { *; }
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep ViewModel classes
+-keep class * extends androidx.lifecycle.ViewModel { <init>(...); }
+-keep class * extends androidx.lifecycle.AndroidViewModel { <init>(...); }
+-keep class com.pkg.daysprint.ui.** { *; }
+
+# Keep BroadcastReceivers from being removed or renamed so AlarmManager can launch them
+-keep class com.pkg.daysprint.receiver.** { *; }
+-keep class * extends android.content.BroadcastReceiver { *; }
