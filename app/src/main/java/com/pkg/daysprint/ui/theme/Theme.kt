@@ -1,58 +1,126 @@
 package com.pkg.daysprint.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+@Immutable
+data class DaySprintColors(
+    val isDark: Boolean,
+    val background: Color,
+    val surface: Color,
+    val elevated: Color,
+    val subtleBorder: Color,
+    val primary: Color,
+    val onPrimaryAccent: Color,
+    val orangeAccent: Color,
+    val redAccent: Color,
+    val blueAccent: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val textMuted: Color,
+)
+
+private val DarkDaySprintColors = DaySprintColors(
+    isDark = true,
+    background = DarkBg,
+    surface = DarkSurface,
+    elevated = DarkElevated,
+    subtleBorder = DarkSubtleBorder,
+    primary = EmeraldPrimary,
+    onPrimaryAccent = Color.Black,
+    orangeAccent = OrangeAccent,
+    redAccent = RedAccent,
+    blueAccent = BlueAccent,
+    textPrimary = TextPrimary,
+    textSecondary = TextSecondary,
+    textMuted = TextMuted,
+)
+
+private val LightDaySprintColors = DaySprintColors(
+    isDark = false,
+    background = LightBg,
+    surface = LightSurface,
+    elevated = LightElevated,
+    subtleBorder = LightSubtleBorder,
+    primary = LightEmeraldPrimary,
+    onPrimaryAccent = Color.White,
+    orangeAccent = LightOrangeAccent,
+    redAccent = LightRedAccent,
+    blueAccent = LightBlueAccent,
+    textPrimary = LightTextPrimary,
+    textSecondary = LightTextSecondary,
+    textMuted = LightTextMuted,
+)
+
+val LocalDaySprintColors = staticCompositionLocalOf { DarkDaySprintColors }
+
+object DaySprintTheme {
+    val colors: DaySprintColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalDaySprintColors.current
+}
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = EmeraldPrimary,
+    onPrimary = Color.Black,
+    primaryContainer = DarkElevated,
+    onPrimaryContainer = TextPrimary,
+    secondary = BlueAccent,
+    onSecondary = Color.Black,
+    secondaryContainer = DarkElevated,
+    onSecondaryContainer = TextSecondary,
+    background = DarkBg,
+    onBackground = TextPrimary,
+    surface = DarkSurface,
+    onSurface = TextPrimary,
+    surfaceVariant = DarkElevated,
+    onSurfaceVariant = TextSecondary,
+    outline = DarkSubtleBorder,
+    error = RedAccent,
+    onError = Color.White,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = LightEmeraldPrimary,
     onPrimary = Color.White,
+    primaryContainer = Color(0xFFDDF7E6),
+    onPrimaryContainer = Color(0xFF00210B),
+    secondary = LightBlueAccent,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondaryContainer = LightElevated,
+    onSecondaryContainer = LightTextSecondary,
+    background = LightBg,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightElevated,
+    onSurfaceVariant = LightTextSecondary,
+    outline = LightSubtleBorder,
+    error = LightRedAccent,
+    onError = Color.White,
 )
 
 @Composable
 fun DaySprintTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    darkTheme: Boolean = true,
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val appColors = if (darkTheme) DarkDaySprintColors else LightDaySprintColors
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(LocalDaySprintColors provides appColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content,
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }
